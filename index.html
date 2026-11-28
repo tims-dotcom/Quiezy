@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Етап 1 — Хронологія</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p.subtitle { margin: 0 0 24px; color: #94a3b8; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0f172a;
+    }
+    .card-title { font-weight: 600; font-size: 15px; }
+    .controls { display: flex; gap: 8px; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn-move {
+      flex: 1;
+      background: #334155;
+      color: #f8fafc;
+    }
+    .btn-move:hover { background: #475569; }
+    .btn-check {
+      background: #3b82f6;
+      color: white;
+      font-size: 16px;
+    }
+    .btn-check:hover { background: #2563eb; }
+    .btn-next {
+      display: none;
+      text-decoration: none;
+      background: #22c55e;
+      color: #052e16;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    #status { font-size: 15px; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Розстав фото в хронологічному порядку</h1>
+    <p class="subtitle">Від найранішої дати до найпізнішої. Переміщуй картки кнопками «Ліворуч» і «Праворуч».</p>
+
+    <div id="grid" class="grid"></div>
+
+    <div class="actions">
+      <button class="btn-check" onclick="checkOrder()">Перевірити порядок</button>
+      <a id="nextLink" class="btn-next" href="puzzles.html">Перейти далі →</a>
+      <span id="status"></span>
+    </div>
+  </div>
+
+  <script>
+    // Правильна хронологія:
+    // 1) 18 травня -> 2516.jpg
+    // 2) 27 травня -> 2716.jpg
+    // 3) 15 червня -> 9412.jpg
+    // 4) 9 жовтня -> 9408.jpg
+    // 5) 18 листопада -> 9138.jpg
+    // 6) 23 листопада 2026 -> 9296.jpg
+    const correctSequence = [
+      { id: "may18", label: "Спогад #1", img: "2516.jpg" },
+      { id: "may27", label: "Спогад #2", img: "2716.jpg" },
+      { id: "jun15", label: "Спогад #3", img: "9412.jpg" },
+      { id: "oct09", label: "Спогад #4", img: "9408.jpg" },
+      { id: "nov18", label: "Спогад #5", img: "9138.jpg" },
+      { id: "nov23_2026", label: "Спогад #6", img: "9296.jpg" }
+    ];
+
+    // Перемішуємо при старті так, щоб не збігалося з правильним порядком
+    let items = [...correctSequence].sort(() => Math.random() - 0.5);
+
+    function render() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      items.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.label}" />
+          <div class="card-title">Позиція ${index + 1} · ${item.label}</div>
+          <div class="controls">
+            <button class="btn-move" onclick="move(${index}, -1)" ${index === 0 ? "disabled" : ""}>← Ліворуч</button>
+            <button class="btn-move" onclick="move(${index}, 1)" ${index === items.length - 1 ? "disabled" : ""}>Праворуч →</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function move(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= items.length) return;
+      [items[index], items[target]] = [items[target], items[index]];
+      document.getElementById("status").textContent = "";
+      render();
+    }
+
+    function checkOrder() {
+      const isCorrect = items.every((item, idx) => item.id === correctSequence[idx].id);
+      const status = document.getElementById("status");
+      const nextLink = document.getElementById("nextLink");
+
+      if (isCorrect) {
+        status.textContent = "Точно в ціль! Хронологія зібрана правильно.";
+        nextLink.style.display = "inline-block";
+      } else {
+        status.textContent = "Ще не зовсім так. Спробуй змінити місцями деякі фото.";
+        nextLink.style.display = "none";
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
