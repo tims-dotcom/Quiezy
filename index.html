@@ -30,7 +30,8 @@
         radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.22), transparent 45%),
         radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.18), transparent 45%),
         linear-gradient(160deg, var(--bg-1), var(--bg-2));
-      padding: 28px 18px 56px;
+      padding: 28px 18px 64px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .container {
@@ -88,27 +89,22 @@
       border-radius: 20px;
       padding: 14px;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
-      cursor: grab;
       user-select: none;
-      touch-action: none;
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
 
     .card:hover {
-      transform: translateY(-4px);
       border-color: rgba(192, 132, 252, 0.5);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
     .card.dragging {
-      opacity: 0.45;
-      transform: scale(0.97);
-      cursor: grabbing;
+      opacity: 0.5;
+      transform: scale(0.98);
     }
 
     .card.drag-over {
       border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.5);
       transform: scale(1.02);
     }
 
@@ -157,12 +153,21 @@
       color: #f1f5f9;
     }
 
-    .drag-hint {
-      font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.07);
-      padding: 5px 10px;
+    .drag-handle {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(139, 92, 246, 0.28);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      padding: 7px 12px;
       border-radius: 999px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+      background: rgba(139, 92, 246, 0.45);
     }
 
     .panel {
@@ -234,7 +239,7 @@
       <div class="badge">Крок 1 · Хронологія</div>
       <h1>Розстав наші фото по порядку</h1>
       <p class="subtitle">
-        Перетягуй картки від найпершого моменту до найсвіжішого — на комп'ютері мишкою, а на телефоні просто пальцем.
+        Гортай сторінку вільно, а щоб перемістити фото — потягни за кнопку <b>⋮⋮ Перетягни</b> на потрібне місце.
       </p>
     </div>
 
@@ -250,13 +255,6 @@
   </div>
 
   <script>
-    // Правильний порядок:
-    // 1. 18 травня -> 2516.jpg
-    // 2. 27 травня -> 2716.jpg
-    // 3. 15 червня -> 9412.jpg
-    // 4. 9 жовтня -> 9408.jpg
-    // 5. 18 листопада -> 9138.jpg
-    // 6. 23 листопада 2026 -> 9296.jpg
     const correctSequence = [
       { id: "may18", title: "Момент №1", img: "2516.jpg" },
       { id: "may27", title: "Момент №2", img: "2716.jpg" },
@@ -290,6 +288,11 @@
       render();
     }
 
+    function clearDragHighlights() {
+      document.querySelectorAll(".card.drag-over").forEach(el => el.classList.remove("drag-over"));
+      document.querySelectorAll(".card.dragging").forEach(el => el.classList.remove("dragging"));
+    }
+
     function render() {
       const grid = document.getElementById("grid");
       grid.innerHTML = "";
@@ -297,7 +300,6 @@
       items.forEach((item, index) => {
         const card = document.createElement("div");
         card.className = "card";
-        card.draggable = true;
         card.dataset.index = index;
 
         card.innerHTML = `
@@ -307,12 +309,14 @@
           </div>
           <div class="card-footer">
             <div class="memory-label">${item.title}</div>
-            <div class="drag-hint">⋮⋮ Перетягни</div>
+            <div class="drag-handle" draggable="true" title="Перетягни за цю кнопку">⋮⋮ Перетягни</div>
           </div>
         `;
 
-        // Desktop HTML5 Drag & Drop
-        card.addEventListener("dragstart", (e) => {
+        const handle = card.querySelector(".drag-handle");
+
+        // Desktop Drag & Drop через ручку перетягування
+        handle.addEventListener("dragstart", (e) => {
           dragIndex = index;
           card.classList.add("dragging");
           if (e.dataTransfer) {
@@ -321,10 +325,9 @@
           }
         });
 
-        card.addEventListener("dragend", () => {
+        handle.addEventListener("dragend", () => {
           dragIndex = null;
-          card.classList.remove("dragging");
-          document.querySelectorAll(".card.drag-over").forEach(el => el.classList.remove("drag-over"));
+          clearDragHighlights();
         });
 
         card.addEventListener("dragover", (e) => {
@@ -340,19 +343,19 @@
 
         card.addEventListener("drop", (e) => {
           e.preventDefault();
-          card.classList.remove("drag-over");
           const from = dragIndex !== null ? dragIndex : Number(e.dataTransfer?.getData("text/plain"));
+          clearDragHighlights();
           moveItem(from, index);
           dragIndex = null;
         });
 
-        // Мобільний touch-drag (щоб працювало і на смартфоні)
-        card.addEventListener("touchstart", () => {
+        // Мобільний touch-drag тільки з ручки — решта картки вільно скролить сторінку
+        handle.addEventListener("touchstart", () => {
           dragIndex = index;
           card.classList.add("dragging");
         }, { passive: true });
 
-        card.addEventListener("touchmove", (e) => {
+        handle.addEventListener("touchmove", (e) => {
           const touch = e.touches[0];
           const targetCard = document.elementFromPoint(touch.clientX, touch.clientY)?.closest(".card");
           document.querySelectorAll(".card.drag-over").forEach(el => el.classList.remove("drag-over"));
@@ -361,11 +364,10 @@
           }
         }, { passive: true });
 
-        card.addEventListener("touchend", (e) => {
+        handle.addEventListener("touchend", (e) => {
           const touch = e.changedTouches[0];
           const targetCard = document.elementFromPoint(touch.clientX, touch.clientY)?.closest(".card");
-          card.classList.remove("dragging");
-          document.querySelectorAll(".card.drag-over").forEach(el => el.classList.remove("drag-over"));
+          clearDragHighlights();
           if (targetCard) {
             const dropIdx = Number(targetCard.dataset.index);
             moveItem(dragIndex, dropIdx);
