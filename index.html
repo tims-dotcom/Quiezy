@@ -142,15 +142,8 @@
     .card-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: flex-end;
       padding: 2px 4px;
-    }
-
-    .memory-label {
-      font-weight: 600;
-      font-size: 15px;
-      color: #f1f5f9;
     }
 
     .drag-handle {
@@ -159,7 +152,7 @@
       color: #f8fafc;
       background: rgba(139, 92, 246, 0.28);
       border: 1px solid rgba(192, 132, 252, 0.4);
-      padding: 7px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       cursor: grab;
       touch-action: none;
@@ -256,12 +249,12 @@
 
   <script>
     const correctSequence = [
-      { id: "may18", title: "Момент №1", img: "2516.jpg" },
-      { id: "may27", title: "Момент №2", img: "2716.jpg" },
-      { id: "jun15", title: "Момент №3", img: "9412.jpg" },
-      { id: "oct09", title: "Момент №4", img: "9408.jpg" },
-      { id: "nov18", title: "Момент №5", img: "9138.jpg" },
-      { id: "nov23_2026", title: "Момент №6", img: "9296.jpg" }
+      { id: "may18", img: "2516.jpg" },
+      { id: "may27", img: "2716.jpg" },
+      { id: "jun15", img: "9412.jpg" },
+      { id: "oct09", img: "9408.jpg" },
+      { id: "nov18", img: "9138.jpg" },
+      { id: "nov23_2026", img: "9296.jpg" }
     ];
 
     function shuffleWithoutMatch(arr) {
@@ -304,18 +297,16 @@
 
         card.innerHTML = `
           <div class="img-wrap">
-            <img src="${item.img}" alt="${item.title}" />
+            <img src="${item.img}" alt="Фото #${index + 1}" />
             <div class="slot-pill">#${index + 1}</div>
           </div>
           <div class="card-footer">
-            <div class="memory-label">${item.title}</div>
             <div class="drag-handle" draggable="true" title="Перетягни за цю кнопку">⋮⋮ Перетягни</div>
           </div>
         `;
 
         const handle = card.querySelector(".drag-handle");
 
-        // Desktop Drag & Drop через ручку перетягування
         handle.addEventListener("dragstart", (e) => {
           dragIndex = index;
           card.classList.add("dragging");
@@ -349,7 +340,6 @@
           dragIndex = null;
         });
 
-        // Мобільний touch-drag тільки з ручки — решта картки вільно скролить сторінку
         handle.addEventListener("touchstart", () => {
           dragIndex = index;
           card.classList.add("dragging");
@@ -385,7 +375,7 @@
       const nextLink = document.getElementById("nextLink");
 
       if (ok) {
-        status.textContent = "Ідеально! Всі моменти розставлені в правильній хронології.";
+        status.textContent = "Ідеально! Всі фото розставлені в правильній хронології.";
         nextLink.style.display = "inline-block";
       } else {
         status.textContent = "Ще не зовсім так. Спробуй перетягнути деякі фото на інші місця.";
